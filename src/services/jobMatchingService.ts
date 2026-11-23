@@ -1,5 +1,4 @@
 import type { Job } from "../types/Job.js";
-import { classifyWorkArrangement } from "./jobClassificationService.js";
 
 export function isRelevantJobTitle(title: string): boolean {
     const normalizedTitle = title.toLowerCase();
