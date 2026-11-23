@@ -1,3 +1,4 @@
+import { classifyWorkArrangement } from "../services/jobClassificationService.js";
 import type { Company } from "../types/Company.js";
 import type { GreenhouseJob } from "../types/GreenhouseJob.js";
 import type { Job } from "../types/Job.js";
@@ -20,14 +21,17 @@ export async function fetchGreenhouseJobs(boardId: string): Promise<GreenhouseJo
 export function normalizeGreenhouseJob(greenhouseJob: GreenhouseJob, company: Company): Job {
     const currentDate = new Date();
     return {
-        id: company.id + greenhouseJob.id.toString(),
+        id: `${company.id}:${greenhouseJob.id}`,
         externalId: greenhouseJob.id.toString(),
         companyId: company.id,
         companyName: company.name,
         title: greenhouseJob.title,
         description: greenhouseJob.content ?? "",
         location: greenhouseJob.location.name,
-        workArrangement: "unknown",
+        workArrangement: classifyWorkArrangement(
+            greenhouseJob.location.name,
+            greenhouseJob.content ?? ""
+        ),
         url: greenhouseJob.absolute_url,
         updatedAt: new Date(greenhouseJob.updated_at),
         firstSeenAt: currentDate,
@@ -36,3 +40,14 @@ export function normalizeGreenhouseJob(greenhouseJob: GreenhouseJob, company: Co
     }
     
 }
+
+// fetches and noramlizes greenhouse jobs
+export async function fetchAndNormalizeGreenhouseJobs(company: Company): Promise<Job[]>{
+    
+    if (!company.boardId) {
+    throw new Error(`Company ${company.name} is missing its Greenhouse board ID`);
+    }   
+    
+    return (await fetchGreenhouseJobs(company.boardId)).map(job => normalizeGreenhouseJob(job, company))
+}
+

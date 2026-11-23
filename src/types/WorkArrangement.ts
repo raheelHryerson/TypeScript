@@ -1,0 +1,1 @@
+export type WorkArrangement = "remote" | "hybrid" | "onsite" | "unknown";

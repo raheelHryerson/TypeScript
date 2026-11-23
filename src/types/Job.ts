@@ -1,3 +1,5 @@
+import type { WorkArrangement } from "./WorkArrangement.js";
+
 export interface Job{
     id: string;
     externalId: string;
@@ -6,7 +8,7 @@ export interface Job{
     title: string;
     description: string;
     location: string;
-    workArrangement: "remote" | "hybrid" | "onsite" | "unknown";
+    workArrangement: WorkArrangement;
     url: string;
     postedAt?: Date;
     updatedAt?: Date;
