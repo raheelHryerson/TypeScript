@@ -15,4 +15,5 @@ export interface Job{
     firstSeenAt: Date;
     lastSeenAt: Date;
     dateSource: "employer" | "ats" | "first_seen" | "unknown";
+    isActive: boolean;
 }

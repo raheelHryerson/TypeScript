@@ -103,3 +103,29 @@ export function getMissingJobs(fetchedJobs: Job[], existingJobs: Job[]): Job[]{
     return jobsToReturn
 }
 
+export function markMissingJobsInactive(fetchJobs: Job[], existingJobs: Job[]){
+   const fetchedJobs = new Set(fetchJobs.map(job => `${job.companyId}:${job.externalId}`));
+
+   existingJobs.forEach(existingJob => {
+    const jobId = `${existingJob.companyId}:${existingJob.externalId}`;
+
+    if(!fetchedJobs.has(jobId)){
+        existingJob.isActive=false;
+    }
+   })
+   return existingJobs;
+}
+
+export function reactivateExistingJobs(fetchedJobs: Job[], existingJobs: Job[]): Job[]{
+    const fetchedJobIds = new Set(fetchedJobs.map(job => `${job.companyId}:${job.externalId}`));
+    
+    existingJobs.forEach(existingJob => {
+        const jobId = `${existingJob.companyId}:${existingJob.externalId}`;
+
+        if (fetchedJobIds.has(jobId) && existingJob.isActive === false){
+            existingJob.isActive = true;
+        }
+    })
+
+    return existingJobs;
+}

@@ -18,7 +18,8 @@ const baseJob: Job = {
     url: "https://example.com",
     firstSeenAt: new Date("2026-01-01T00:00:00Z"),
     lastSeenAt: new Date("2026-01-01T00:00:00Z"),
-    dateSource: "unknown"
+    dateSource: "unknown",
+    isActive: true
 };
 
 describe("isRelevantJobTitle", () => {

@@ -36,7 +36,8 @@ export function normalizeGreenhouseJob(greenhouseJob: GreenhouseJob, company: Co
         updatedAt: new Date(greenhouseJob.updated_at),
         firstSeenAt: currentDate,
         lastSeenAt: currentDate,
-        dateSource: "unknown"
+        dateSource: "unknown",
+        isActive: true,
     }
     
 }

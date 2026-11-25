@@ -16,7 +16,8 @@ const jobs: Job[] = [
         url: "https://example.com/job/1",
         firstSeenAt: new Date(),
         lastSeenAt: new Date(),
-        dateSource: "employer"
+        dateSource: "employer",
+        isActive: true,
     },
     {
         id: "2",
@@ -30,7 +31,8 @@ const jobs: Job[] = [
         url: "https://example.com/job/2",
         firstSeenAt: new Date(),
         lastSeenAt: new Date(),
-        dateSource: "employer"
+        dateSource: "employer",
+        isActive: true,
     },
     {
         id: "3",
@@ -44,7 +46,8 @@ const jobs: Job[] = [
         url: "https://example.com/job/3",
         firstSeenAt: new Date(),
         lastSeenAt: new Date(),
-        dateSource: "unknown"
+        dateSource: "unknown",
+        isActive: true,
     }
 ];
 
