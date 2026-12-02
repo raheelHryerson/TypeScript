@@ -1,23 +1,35 @@
 
+import "dotenv/config";
+
 import { fetchAndNormalizeGreenhouseJobs } from "./connectors/greenhouseConnector.js";
-import type { Company } from "./types/Company.js";
+import { companyRepository } from "./repositories/companyRepository.js";
+import type { CompanyCreateInput } from "./types/Company.js";
 import { filterEligibleJobs, isEligibleJobForMySearch } from "./services/jobMatchingService.js";
 
-const testCompany: Company = {
-    id: "stripe",
+const testCompany: CompanyCreateInput = {
     name: "Stripe",
-    careerUrl: "https://job-boards.greenhouse.io/stripe",
+    careerUrl: "https://stripe.com/jobs",
     atsProvider: "greenhouse",
-    boardId: "stripe",
-    isActive: true,
-    createdAt: new Date()
+    boardId: "stripe"
 };
 
 async function main() {
     try {
-        const jobs = await fetchAndNormalizeGreenhouseJobs(testCompany);
+        // 1. Check whether the company already exists
+        const existingCompany = await companyRepository.findByName(
+            testCompany.name
+        );
 
-                const revenueJob = jobs.find(job =>
+        // 2. Reuse the existing company or create a new one
+        const company = existingCompany ??
+            await companyRepository.create(testCompany);
+
+        console.log(`Using company: ${company.name} (${company.id})`);
+
+        // 3. Fetch jobs using the persisted company record
+        const jobs = await fetchAndNormalizeGreenhouseJobs(company);
+
+        const revenueJob = jobs.find(job =>
             job.externalId === "8234357"
         );
 
@@ -29,8 +41,10 @@ async function main() {
                 ? isEligibleJobForMySearch(revenueJob)
                 : false
         });
+
         console.log("Revenue description:");
         console.log(revenueJob?.description);
+
         const eligibleJobs = filterEligibleJobs(jobs);
 
         console.log(`Total jobs: ${jobs.length}`);
@@ -45,6 +59,7 @@ async function main() {
                 url: job.url
             }))
         );
+
     } catch (error) {
         console.error("Failed to fetch Stripe jobs:", error);
     }
