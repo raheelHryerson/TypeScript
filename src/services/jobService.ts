@@ -129,3 +129,15 @@ export function reactivateExistingJobs(fetchedJobs: Job[], existingJobs: Job[]):
 
     return existingJobs;
 }
+
+export function upsertJobs(companyId: string, fetchedJobs: Job[], existingJobs: Job[]): Job[]{
+    const existingJobsList = existingJobs.filter(job => job.companyId === companyId);
+    const newJobs = getNewJobs(fetchedJobs, existingJobsList);
+    const otherCompanyJobs = existingJobs.filter(job => job.companyId !== companyId);
+    
+    let currentJob = updateLastSeen(fetchedJobs, existingJobsList);
+    currentJob = reactivateExistingJobs(fetchedJobs, currentJob);
+    currentJob = markMissingJobsInactive(fetchedJobs, currentJob);
+
+    return [...otherCompanyJobs, ...newJobs, ...currentJob];
+}
