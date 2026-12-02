@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AtsProvider {
+  greenhouse
+  lever
+  ashby
+  workday
+  custom
+  unknown
+}
+
+enum WorkArrangement {
+  remote
+  hybrid
+  onsite
+  unknown
+}
+
+enum JobDateSource {
+  employer
+  ats
+  first_seen
+  unknown
+}
+
+model Company {
+  id          String      @id @default(cuid())
+  name        String
+  careerUrl   String
+  atsProvider AtsProvider @default(unknown)
+  boardId     String?
+  isActive    Boolean     @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  jobs Job[]
+
+  @@index([isActive, atsProvider])
+  @@index([atsProvider, boardId])
+}
+
+model Job {
+  id         String @id @default(cuid())
+  externalId String
+  companyId  String
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  title           String
+  description     String          @db.Text
+  location        String
+  workArrangement WorkArrangement @default(unknown)
+  url             String
+
+  postedAt        DateTime?
+  sourceUpdatedAt DateTime?
+
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  dateSource JobDateSource @default(unknown)
+  isActive   Boolean       @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([companyId, externalId])
+  @@index([companyId, isActive])
+  @@index([isActive, workArrangement])
+  @@index([isActive, firstSeenAt])
+  @@index([postedAt])
+}
