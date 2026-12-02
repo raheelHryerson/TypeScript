@@ -54,9 +54,9 @@ describe("normalizeGreenhouseJob", () => {
 
     it("should return an empty description when content is missing", () => {
         const jobWithoutContent: GreenhouseJob = {
-            ...mockGreenhouseJob,
-            content: undefined
+            ...mockGreenhouseJob
         };
+        delete jobWithoutContent.content;
 
         const result = normalizeGreenhouseJob(
             jobWithoutContent,
