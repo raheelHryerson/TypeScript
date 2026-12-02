@@ -1,11 +1,13 @@
 
 import { describe, it, expect, vi, afterEach } from "vitest";
 
-import { fetchGreenhouseJobs, normalizeGreenhouseJob } from "../../src/connectors/greenhouseConnector.js";
+import {
+    fetchGreenhouseJobs,
+    normalizeGreenhouseJob
+} from "../../src/connectors/greenhouseConnector.js";
 
 import type { Company } from "../../src/types/Company.js";
 import type { GreenhouseJob } from "../../src/types/GreenhouseJob.js";
-
 
 const mockCompany: Company = {
     id: "google-123",
@@ -14,7 +16,8 @@ const mockCompany: Company = {
     atsProvider: "greenhouse",
     boardId: "google",
     isActive: true,
-    createdAt: new Date("2026-01-01T00:00:00Z")
+    createdAt: new Date("2026-01-01T00:00:00Z"),
+    updatedAt: new Date("2026-01-01T00:00:00Z")
 };
 
 const mockGreenhouseJob: GreenhouseJob = {
@@ -28,25 +31,25 @@ const mockGreenhouseJob: GreenhouseJob = {
     content: "<p>Build scalable applications...</p>"
 };
 
-
 describe("normalizeGreenhouseJob", () => {
+    it("should normalize a Greenhouse job into our NormalizedJob format", () => {
+        const result = normalizeGreenhouseJob(
+            mockGreenhouseJob,
+            mockCompany
+        );
 
-    it("should normalize a Greenhouse job into our shared Job format", () => {
-        const result = normalizeGreenhouseJob(mockGreenhouseJob, mockCompany);
-
-        expect(result.id).toBe("google-123:12345");
-        expect(result.externalId).toBe("12345");
-        expect(result.companyId).toBe("google-123");
-        expect(result.companyName).toBe("Google");
-        expect(result.title).toBe("Senior Software Engineer");
-        expect(result.description).toBe("<p>Build scalable applications...</p>");
-        expect(result.location).toBe("Toronto, ON");
-        expect(result.workArrangement).toBe("unknown");
-        expect(result.url).toBe(mockGreenhouseJob.absolute_url);
-        expect(result.updatedAt).toBeInstanceOf(Date);
-        expect(result.firstSeenAt).toBeInstanceOf(Date);
-        expect(result.lastSeenAt).toBeInstanceOf(Date);
-        expect(result.dateSource).toBe("unknown");
+        expect(result).toEqual({
+            externalId: "12345",
+            companyId: "google-123",
+            title: "Senior Software Engineer",
+            description: "<p>Build scalable applications...</p>",
+            location: "Toronto, ON",
+            workArrangement: "unknown",
+            url: mockGreenhouseJob.absolute_url,
+            postedAt: null,
+            sourceUpdatedAt: new Date("2026-11-20T12:00:00Z"),
+            dateSource: "unknown"
+        });
     });
 
     it("should return an empty description when content is missing", () => {
@@ -55,16 +58,32 @@ describe("normalizeGreenhouseJob", () => {
             content: undefined
         };
 
-        const result = normalizeGreenhouseJob(jobWithoutContent, mockCompany);
+        const result = normalizeGreenhouseJob(
+            jobWithoutContent,
+            mockCompany
+        );
 
         expect(result.description).toBe("");
     });
 
     it("should correctly map company information", () => {
-        const result = normalizeGreenhouseJob(mockGreenhouseJob, mockCompany);
+        const result = normalizeGreenhouseJob(
+            mockGreenhouseJob,
+            mockCompany
+        );
 
         expect(result.companyId).toBe(mockCompany.id);
-        expect(result.companyName).toBe(mockCompany.name);
+    });
+
+    it("should convert the ATS updated_at timestamp into a Date", () => {
+        const result = normalizeGreenhouseJob(
+            mockGreenhouseJob,
+            mockCompany
+        );
+
+        expect(result.sourceUpdatedAt).toEqual(
+            new Date(mockGreenhouseJob.updated_at)
+        );
     });
 });
 

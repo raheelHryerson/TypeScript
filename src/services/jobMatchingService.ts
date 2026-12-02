@@ -1,4 +1,4 @@
-import type { Job } from "../types/Job.js";
+import type {NormalizedJob } from "../types/Job.js";
 
 export function isRelevantJobTitle(title: string): boolean {
     const normalizedTitle = title.toLowerCase();
@@ -37,7 +37,7 @@ export function isRelevantJobTitle(title: string): boolean {
     );
 }
 
-export function isEligibleJobForMySearch(job: Job): boolean{
+export function isEligibleJobForMySearch(job: NormalizedJob): boolean{
     
     const gtaCities = [
         "toronto",
@@ -59,6 +59,6 @@ export function isEligibleJobForMySearch(job: Job): boolean{
     return false;
 }
 
-export function filterEligibleJobs(jobs: Job[]): Job[]{
+export function filterEligibleJobs(jobs: NormalizedJob[]): NormalizedJob[]{
     return jobs.filter(job => isEligibleJobForMySearch(job) && isRelevantJobTitle(job.title))
 }

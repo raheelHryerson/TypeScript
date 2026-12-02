@@ -3,8 +3,11 @@ import "dotenv/config";
 
 import { fetchAndNormalizeGreenhouseJobs } from "./connectors/greenhouseConnector.js";
 import { companyRepository } from "./repositories/companyRepository.js";
+import { jobRepository } from "./repositories/jobRepository.js";
+import { filterEligibleJobs } from "./services/jobMatchingService.js";
+import prisma from "./database/prisma.js";
+
 import type { CompanyCreateInput } from "./types/Company.js";
-import { filterEligibleJobs, isEligibleJobForMySearch } from "./services/jobMatchingService.js";
 
 const testCompany: CompanyCreateInput = {
     name: "Stripe",
@@ -13,46 +16,40 @@ const testCompany: CompanyCreateInput = {
     boardId: "stripe"
 };
 
-async function main() {
+async function main(): Promise<void> {
     try {
-        // 1. Check whether the company already exists
+        // 1. Find the company or create it
         const existingCompany = await companyRepository.findByName(
             testCompany.name
         );
 
-        // 2. Reuse the existing company or create a new one
         const company = existingCompany ??
             await companyRepository.create(testCompany);
 
         console.log(`Using company: ${company.name} (${company.id})`);
 
-        // 3. Fetch jobs using the persisted company record
+        // 2. Fetch and normalize jobs
         const jobs = await fetchAndNormalizeGreenhouseJobs(company);
 
-        const revenueJob = jobs.find(job =>
-            job.externalId === "8234357"
+        console.log(`Fetched ${jobs.length} jobs from Greenhouse.`);
+
+        // 3. Synchronize jobs with the database
+        const syncResult = await jobRepository.syncCompanyJobs(
+            company.id,
+            jobs
         );
 
-        console.log("Revenue job:", {
-            title: revenueJob?.title,
-            location: revenueJob?.location,
-            arrangement: revenueJob?.workArrangement,
-            eligible: revenueJob
-                ? isEligibleJobForMySearch(revenueJob)
-                : false
-        });
+        console.log("Database synchronization:", syncResult);
 
-        console.log("Revenue description:");
-        console.log(revenueJob?.description);
-
+        // 4. Filter eligible jobs
         const eligibleJobs = filterEligibleJobs(jobs);
 
-        console.log(`Total jobs: ${jobs.length}`);
         console.log(`Eligible jobs: ${eligibleJobs.length}`);
 
+        // 5. Display eligible jobs
         console.table(
             eligibleJobs.map(job => ({
-                company: job.companyName,
+                company: company.name,
                 title: job.title,
                 location: job.location,
                 arrangement: job.workArrangement,
@@ -61,8 +58,11 @@ async function main() {
         );
 
     } catch (error) {
-        console.error("Failed to fetch Stripe jobs:", error);
+        console.error("Job synchronization failed:", error);
+        process.exitCode = 1;
+    } finally {
+        await prisma.$disconnect();
     }
 }
 
-main();
+void main();
